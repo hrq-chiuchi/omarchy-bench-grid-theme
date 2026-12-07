@@ -49,7 +49,8 @@ and `tools/build.sh` regenerates the VS Code theme from the palette.
 - **Obsidian** (`obsidian.css`): a cream page with graphite code blocks inside graphite chrome, like the Typora theme.
   Omarchy copies it into every vault as the **Omarchy** theme; select it once under Settings → Appearance → Themes
 - **VS Code** (`vscode-theme.json`): mat status bar, graphite editor, amber kept to focus and changes
-- **Wallpapers**: cutting-mat grid with ruler edges (mat, night, graphite)
+- **Wallpapers**: cutting-mat grid with ruler edges (mat, night, graphite); shipped at 1920×1080, or rendered at
+  every monitor's own resolution with the opt-in below
 - **Boot splash and login logo** (`unlock.png`): apply with `omarchy plymouth set by theme bench-grid`
 
 <p align="center">
@@ -138,6 +139,27 @@ mat-green borders already come from the theme's colours.
   `toolkit.legacyUserProfileCustomizations.stylesheets`. A `userChrome.css` of your own is left alone. Restart
   Firefox to see it; switching themes removes both (the pref itself stays set, which is harmless).
   **bat** needs nothing: Omarchy sets `BAT_THEME=ansi`, which already draws in the theme's terminal colours.
+
+</details>
+
+<details>
+<summary><b>Wallpapers at every monitor's resolution</b></summary>
+
+The shipped wallpapers are 1920×1080, and Omarchy shows one image on every screen, cropped to fill it, so an
+ultrawide loses the rulers and the stamp. `tools/wallpaper.py` draws the mat at any size, so
+`extras/shell/install-wallpapers.sh` renders it per monitor instead:
+
+- a theme-set hook (`extras/hooks/bench-grid-wallpapers.sh`) renders mat, night and graphite at each connected
+  monitor's native size (rotation included) into `~/.local/state/bench-grid/wallpapers/<W>x<H>/` and lists them in
+  `~/.local/state/omarchy/background-variants.json`; on any other theme it empties that list;
+- a patched clone of Omarchy's background service (`<user>.background`, `extras/shell/background-variants.patch`)
+  gives each screen the file listed for its size, and falls back to stock for everything else;
+- three Hyprland events (printed by the script) re-run the hook at login, on hotplug and on config reloads, which is
+  where monitor-panel mode changes land. A run with nothing new to render takes about 60 ms.
+
+Each stamp shows its own monitor's size (`OMARCHY · 3440×1440 · 1 SQ = 1 CM`). The lock screen still shows the
+shipped image. *Written against Omarchy 4.6.0's background service*; after an Omarchy update to it, delete
+`~/.config/omarchy/plugins/<user>.background` and re-run the script.
 
 </details>
 

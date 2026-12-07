@@ -1,0 +1,77 @@
+--- a/Background.qml	2026-12-06 23:20:48.922696282 -0400
++++ b/Background.qml	2026-12-06 23:20:48.923155667 -0400
+@@ -18,6 +18,24 @@
+   readonly property string currentBackgroundLink: stateHome + "/omarchy/current/background"
+   readonly property string currentThemeBackgrounds: stateHome + "/omarchy/current/theme/backgrounds"
+ 
++  // hrq: per-screen variants. A theme hook may render a background at each monitor's native
++  // size and list them here as {"<background path>": {"<W>x<H>": {path, width, height}}}.
++  // A screen with an entry for its size shows that file; every other case is stock.
++  readonly property string variantIndexPath: stateHome + "/omarchy/background-variants.json"
++  readonly property WatchedFile variantIndexFile: WatchedFile { path: root.variantIndexPath }
++  readonly property var variantIndex: {
++    try { return JSON.parse(variantIndexFile.text || "{}") || {} } catch (e) { return {} }
++  }
++
++  function variantFor(path, w, h) {
++    var sizes = path ? variantIndex[path] : undefined
++    if (!sizes || w <= 0 || h <= 0) return null
++    // Fractional scaling can round the decoded size a pixel either way.
++    var keys = [w + "x" + h, (w - 1) + "x" + h, w + "x" + (h - 1), (w - 1) + "x" + (h - 1)]
++    for (var k of keys) if (sizes[k] && sizes[k].path) return sizes[k]
++    return null
++  }
++
+   property string currentBackground: ""
+   property string displayedBackground: ""
+   property string incomingBackground: ""
+@@ -500,8 +518,16 @@
+       readonly property int decodeWidth: sized ? Math.ceil(width * screen.devicePixelRatio) : 0
+       readonly property int decodeHeight: sized ? Math.ceil(height * screen.devicePixelRatio) : 0
+ 
++      // hrq: this screen's own rendering of path, or path itself.
++      function shown(path) {
++        var v = sized ? root.variantFor(path, decodeWidth, decodeHeight) : null
++        return v ? v.path : path
++      }
++
+       function decodeSize(path) {
+         if (!sized || !path) return Qt.size(0, 0)
++        var v = root.variantFor(path, decodeWidth, decodeHeight)
++        if (v) return Qt.size(v.width, v.height)
+         var native = root.nativeSizes[path]
+         if (native === undefined) return Qt.size(0, 0)
+         if (native.width > 0 && (native.width < decodeWidth || native.height < decodeHeight)) return Qt.size(native.width, native.height)
+@@ -526,12 +552,12 @@
+       BackgroundMedia {
+         id: base
+         anchors.fill: parent
+-        path: root.displayedBackground
++        path: panel.shown(root.displayedBackground)
+         version: root.reloadVersion
+         cached: true
+         constrainDecode: true
+         decodeSize: panel.decodeSize(root.displayedBackground)
+-        onFailedChanged: if (failed) root.recoverBackground(path)
++        onFailedChanged: if (failed) root.recoverBackground(root.displayedBackground)
+         onReadyChanged: panel.readyFrames = 0
+       }
+ 
+@@ -539,7 +565,7 @@
+         id: oldFrame
+         anchors.fill: parent
+         readonly property size decode: panel.decodeSize(root.oldBackground)
+-        source: decode.width > 0 ? root.imageUrl(root.oldBackground) : ""
++        source: decode.width > 0 ? root.imageUrl(panel.shown(root.oldBackground)) : ""
+         sourceSize.width: decode.width
+         sourceSize.height: decode.height
+         fillMode: Image.PreserveAspectCrop
+@@ -573,7 +599,7 @@
+           // image, so a transition to it can reveal at once.
+           readonly property string framePath: root.incomingBackground || root.preparedBackground
+           readonly property size decode: panel.decodeSize(framePath)
+-          source: decode.width > 0 ? root.imageUrl(framePath) : ""
++          source: decode.width > 0 ? root.imageUrl(panel.shown(framePath)) : ""
+           sourceSize.width: decode.width
+           sourceSize.height: decode.height
+           fillMode: Image.PreserveAspectCrop

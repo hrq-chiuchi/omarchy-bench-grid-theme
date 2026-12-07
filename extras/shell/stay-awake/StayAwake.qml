@@ -5,7 +5,7 @@ import qs.Commons
 import qs.Ui
 
 // Bench Grid: stay-awake as the mockup's mode mark, a 7px dot. Amber while the system stays awake;
-// otherwise a hollow ring (always with the tray peek, else only while the indicator peek is open), so it can be switched
+// otherwise a hollow ring (always with the tray peek, else only while the right-section peek is open), so it can be switched
 // on the way the stock indicator can. Replaces StayAwake in omarchy.indicators (drop it from that
 // entry's "items"). Third-party widgets get no first-party services, so the state comes from the file
 // the idle service itself watches, and the toggle goes through `omarchy toggle idle`.
@@ -15,11 +15,10 @@ BarWidget {
   readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/omarchy/indicators"
   property bool stayAwake: false
   // In the right section it shows on the right-section peek (the one that opens the tray drawer,
-  // from the Bench Grid bar patch); elsewhere on the left-side indicator peek.
+  // from the Bench Grid bar patch). Omarchy 4.6 moved the indicator peek into the indicators widget
+  // itself, so elsewhere the ring shows only with "alwaysShow".
   readonly property bool inRightSection: fixedEdge === "end"
-  readonly property bool peekOpen: !!bar && (inRightSection
-    ? bar.rightSectionRevealHeld === true
-    : bar.centerSectionRevealHeld === true && bar._centerHoverRevealSuppressed !== true)
+  readonly property bool peekOpen: inRightSection && !!bar && bar.rightSectionRevealHeld === true
 
   readonly property bool peekFades: inRightSection && !!bar && bar.trayPeek === true && isFinite(Number(bar.rightPeekFade)) && !alwaysShow
 

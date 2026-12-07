@@ -154,7 +154,7 @@ mat-green borders already come from the theme's colours.
   keycaps with 10px numbers, shaped like the design's (a cream key on the workspace each monitor shows; click it to cycle
   the window layout, as in stock). Omarchy's bar is a full-width strip, so this is a patch on your
   own clone of it: run `extras/shell/install.sh`, then `omarchy restart shell`. *Experimental:* the patches were
-  written against Omarchy 4.5.0's shell and may not apply to other versions (the script stops if one fails). The card only appears while the
+  written against Omarchy 4.6.0's shell and may not apply to other versions (the script stops if one fails). The card only appears while the
   theme sets `inset` in `shell.bar.toml`; on other themes the patched bar is the stock strip. To drop the menu
   button, remove `omarchy.menu` from `bar.layout.left` in `~/.config/omarchy/shell.json` (Super+Space still
   opens the menu). After an Omarchy bar update, delete the clones in `~/.config/omarchy/plugins/` (`<user>.bar`, `<user>.tray`,
@@ -171,11 +171,11 @@ mat-green borders already come from the theme's colours.
   - **Focused-window title**: put `<user>.active-window` alone in `bar.layout.center` (and `omarchy.system-update`
     in `centerEnd`). It shows the focused program's name (the window title is in its tooltip), and unlike stock, clicking it only
     focuses the window; it never closes it.
-  - **Stay-awake dot**: an amber dot instead of the mug. In the right section (e.g. after the clock) it hides when
-    off and shows as a ring while the right end is hovered; elsewhere it follows the indicator peek. Entry settings `"slot"` and `"offset"` (px) tuck it
-    closer to its neighbour, e.g. `"slot": 10, "offset": -5` after the clock. Add `<user>.stay-awake` to `bar.layout.center` before
-    `omarchy.indicators`, and give that entry `"items"` without `StayAwake`. In the tray drawer, give both entries `"alwaysShow": true` so the
-    switched-off ones still show there.
+  - **Stay-awake dot**: an amber dot instead of the mug. Put `<user>.stay-awake` in the right section (e.g. after the
+    clock) and give the `omarchy.indicators` entry `"items"` without `StayAwake`. Off, it shows as a soft ring with
+    tray peek on (else only while the right end is hovered); click it to toggle. Entry settings `"slot"` and
+    `"offset"` (px) tuck it closer to its neighbour, e.g. `"slot": 10, "offset": -5` after the clock. Outside the
+    right section, or in the tray drawer, give it `"alwaysShow": true` so the switched-off ring still shows.
 
 </details>
 

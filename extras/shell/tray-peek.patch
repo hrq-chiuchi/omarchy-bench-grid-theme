@@ -1,30 +1,31 @@
---- a/Tray.qml	2026-11-17 12:46:04.420974871 -0300
-+++ b/Tray.qml	2026-11-17 12:46:04.424362727 -0300
-@@ -49,7 +49,14 @@
-   readonly property Item openPanelIndicatorItem: trayMenuOpen ? activeTrayAnchor : null
-   // Match Waybar's group/tray-expander drawer transition-duration.
-   readonly property int animationDuration: 600
--  property real revealProgress: expanded || holdOpen ? 1 : 0
+--- a/Tray.qml
++++ b/Tray.qml
+@@ -50,7 +50,14 @@
+   // Expand briskly on hover and collapse slightly faster so the drawer stays crisp.
+   readonly property int expandDuration: 200
+   readonly property int collapseDuration: 135
+-  readonly property bool drawerOpen: expanded || holdOpen
 +  // Bench Grid: with the bar's tray peek on ([bar] tray-peek = true), there is no chevron and the
 +  // drawer opens while the pointer is anywhere over the right section.
 +  readonly property bool peekMode: !!bar && bar.trayPeek === true
 +  readonly property bool peekOpen: peekMode && bar.rightSectionRevealHeld === true
-+  property real revealProgress: expanded || holdOpen || peekOpen ? 1 : 0
++  readonly property bool drawerOpen: expanded || holdOpen || peekOpen
 +  // In peek mode the drawer does not slide: it takes its room at once and its contents fade with the
 +  // bar's peek (the bar keeps the room until the fade-out ends). A panel open from it keeps it lit.
 +  readonly property real drawerOpacity: peekMode && !holdOpen && bar && isFinite(Number(bar.rightPeekFade)) ? Number(bar.rightPeekFade) : 1
+   property real revealProgress: 0
    readonly property real revealExtent: drawerExtent * revealProgress
    // The pinned icons sit against the tray's fixed edge with the chevron past
-   // them. Opening, the drawer grows the tray between the two and pushes the
-@@ -243,6 +250,7 @@
-   implicitHeight: root.vertical ? trayContent.implicitHeight : root.barSize
- 
-   Behavior on revealProgress {
-+    enabled: !root.peekMode
-     NumberAnimation { duration: Style.duration(root.animationDuration); easing.type: Easing.OutCubic }
-   }
- 
-@@ -269,7 +277,7 @@
+@@ -260,7 +267,7 @@
+     revealAnimation.stop()
+     var target = drawerOpen ? 1 : 0
+     var duration = Style.duration(drawerOpen ? expandDuration : collapseDuration)
+-    if (duration <= 0) {
++    if (duration <= 0 || peekMode) {
+       revealProgress = target
+       return
+     }
+@@ -300,7 +307,7 @@
      Item {
        id: horizontalTrayRoot
  
@@ -33,7 +34,7 @@
        readonly property var sectionShown: root.shownSection(drawerArea.x + trayClip.x, trayClip.width, drawerArea.x + trayClip.x + drawerContent.x + section.x, section.width)
  
        implicitWidth: pinnedRow.implicitWidth + chevronWidth + root.revealExtent
-@@ -288,6 +296,7 @@
+@@ -319,6 +326,7 @@
  
          BarIconButton {
            id: expandIcon
@@ -41,7 +42,7 @@
            bar: root.bar
            width: implicitWidth
            height: implicitHeight
-@@ -302,7 +311,7 @@
+@@ -333,7 +341,7 @@
          // beside the pinned icons, the section nearest them.
          Item {
            id: trayClip
@@ -50,7 +51,7 @@
            anchors.verticalCenter: parent.verticalCenter
            width: root.revealExtent
            height: root.barSize
-@@ -310,6 +319,7 @@
+@@ -341,6 +349,7 @@
  
            Item {
              id: drawerContent
@@ -58,7 +59,7 @@
              x: root.fixedAtStart ? root.revealExtent - root.drawerExtent : 0
              width: root.drawerExtent
              height: root.barSize
-@@ -359,7 +369,7 @@
+@@ -390,7 +399,7 @@
      Item {
        id: verticalTrayRoot
  
@@ -67,7 +68,7 @@
        readonly property var sectionShown: root.shownSection(drawerArea.y + trayClip.y, trayClip.height, drawerArea.y + trayClip.y + drawerContent.y + section.y, section.height)
  
        implicitWidth: root.barSize
-@@ -378,6 +388,7 @@
+@@ -409,6 +418,7 @@
  
          BarIconButton {
            id: expandIcon
@@ -75,7 +76,7 @@
            bar: root.bar
            width: implicitWidth
            height: implicitHeight
-@@ -393,7 +404,7 @@
+@@ -424,7 +434,7 @@
          // beside the pinned icons, the section nearest them.
          Item {
            id: trayClip
@@ -84,7 +85,7 @@
            anchors.horizontalCenter: parent.horizontalCenter
            width: root.barSize
            height: root.revealExtent
-@@ -401,6 +412,7 @@
+@@ -432,6 +442,7 @@
  
            Item {
              id: drawerContent

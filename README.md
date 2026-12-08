@@ -150,12 +150,14 @@ ultrawide loses the rulers and the stamp. `tools/wallpaper.py` draws the mat at 
 `extras/shell/install-wallpapers.sh` renders it per monitor instead:
 
 - a theme-set hook (`extras/hooks/bench-grid-wallpapers.sh`) renders mat, night and graphite at each connected
-  monitor's native size (rotation included) into `~/.local/state/bench-grid/wallpapers/<W>x<H>/` and lists them in
+  monitor's native size (rotation included) into `~/.local/state/bench-grid/wallpapers/<W>x<H>-<cells>/` and lists them in
   `~/.local/state/omarchy/background-variants.json`; on any other theme it empties that list;
 - a patched clone of Omarchy's background service (`<user>.background`, `extras/shell/background-variants.patch`)
   gives each screen the file listed for its size, and falls back to stock for everything else;
 - three Hyprland events (printed by the script) re-run the hook at login, on hotplug and on config reloads, which is
   where monitor-panel mode changes land. A run with nothing new to render takes about 60 ms.
+- grid density is per machine: `echo 45 > ~/.config/bench-grid/wallpaper-cells` (squares per screen height;
+  the default is 30).
 
 Each stamp shows its own monitor's size (`OMARCHY · 3440×1440 · 1 SQ = 1 CM`). The lock screen still shows the
 shipped image. *Written against Omarchy 4.6.0's background service*; after an Omarchy update to it, delete

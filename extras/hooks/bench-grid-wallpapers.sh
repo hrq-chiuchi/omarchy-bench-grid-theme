@@ -4,7 +4,9 @@
 # plugin clone (hrq.background) reads to give each screen its own image instead of one image
 # cropped to fit. Theme slug arrives in $1 (theme-set hook); with no argument (Hyprland
 # monitor/config events) the active theme is read from Omarchy's state.
-# Renders are cached per resolution and only redone when tools/wallpaper.py changes.
+# Renders are cached per resolution and grid density, and only redone when tools/wallpaper.py changes.
+# Grid density (squares per screen height, theme default 30) can be set per machine in
+# ~/.config/bench-grid/wallpaper-cells, e.g. `echo 45 > ~/.config/bench-grid/wallpaper-cells`.
 set -euo pipefail
 
 theme=${1:-$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true)}
@@ -12,6 +14,8 @@ src="$HOME/.config/omarchy/themes/bench-grid"
 state="${XDG_STATE_HOME:-$HOME/.local/state}"
 index="$state/omarchy/background-variants.json"
 cache="$state/bench-grid/wallpapers"
+cells=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/bench-grid/wallpaper-cells" 2>/dev/null || true)
+[[ $cells =~ ^[1-9][0-9]*$ ]] || cells=30
 
 publish() { # atomically replace the index so the shell's file watcher sees one change
   mkdir -p "$(dirname "$index")"
@@ -40,11 +44,11 @@ entries=()
 for bg in "$src"/backgrounds/*-*.png; do
   name=$(basename "$bg"); variant=${name#*-}; variant=${variant%.png}
   for size in "${sizes[@]}"; do
-    out="$cache/$size/$name"
+    out="$cache/${size}-${cells}/$name"
     if [[ ! -s $out || $out -ot $src/tools/wallpaper.py ]]; then
       mkdir -p "$(dirname "$out")"
       svg=$(mktemp --suffix=.svg "$out.XXXXXX")
-      if python3 -I "$src/tools/wallpaper.py" "$variant" "${size%x*}" "${size#*x}" >"$svg" &&
+      if python3 -I "$src/tools/wallpaper.py" "$variant" "${size%x*}" "${size#*x}" "$cells" >"$svg" &&
         rsvg-convert "$svg" -o "$out.tmp"; then
         mv -f "$out.tmp" "$out"
       fi
